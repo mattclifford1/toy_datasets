@@ -53,6 +53,8 @@ Config in `pyproject.toml`.
 - `data_loaders/loaders/local_loaders/` - Breast cancer variants, diabetes, banknote, wheat seeds (from local CSV files in `data/`)
 - `data_loaders/loaders/external_loaders/` - MIMIC-III/IV medical datasets (require special access)
 - `data_loaders/utils/` - Normalization (`normalisation.py`), shuffling/seeding (`shuffling.py`), train/test splitting (`splitting.py`), label remapping (`labels.py`)
+- `data_loaders/imbalance.py` - Real imbalanced dataset suite (`SUITE`) and `load_problem` (small imbalanced dev set, prior-matched test set)
+- `data_loaders/resampling/synthetic.py` - SMOTE and random duplication that record each synthetic point's parents and take any synthetic count
 - `data_loaders/embeddings/` - Dimensionality reduction subpackage: `base.py` (ABC), `pca.py`, `tsne.py`, `umap.py`, `dim_reducer.py` (string-dispatch orchestrator)
 - `data_loaders/plotting/` - Dataset visualisation (`visualisation.py`) and terminal rendering (`terminal_plots.py`)
 

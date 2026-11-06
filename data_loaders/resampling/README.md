@@ -23,6 +23,9 @@ Upsample the minority class by duplicating rows at random.
 Generate synthetic minority-class samples via SMOTE. Requires
 `imbalanced-learn` (`pip install imbalanced-learn`).
 
+**`SMOTE(k_neighbours)` / `RandomDuplicate()`**
+`generate(X, y, n_samples, seed)` draws any number of synthetic minority points and returns a `Synthetic` holding them and their parent indices; `balance_count(y)` is the count that balances the classes.
+
 **`StratifiedSubsampler(n_samples, random_state)`**
 Subsample to exactly `n_samples` rows while preserving class proportions.
 

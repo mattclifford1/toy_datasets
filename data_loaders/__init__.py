@@ -10,7 +10,14 @@ from data_loaders.resampling import (
     SMOTEUpsampler,
     proportional_downsample,
     StratifiedSubsampler,
+    Oversampler,
+    SMOTE,
+    RandomDuplicate,
+    Synthetic,
+    balance_count,
+    OVERSAMPLERS,
 )
+from data_loaders import imbalance
 from data_loaders.embeddings import DimReducer
 
 __all__ = [
@@ -26,6 +33,13 @@ __all__ = [
     'AbstractResampler',
     'RandomDuplicateMinorityUpsampler',
     'SMOTEUpsampler',
+    'Oversampler',
+    'SMOTE',
+    'RandomDuplicate',
+    'Synthetic',
+    'balance_count',
+    'OVERSAMPLERS',
+    'imbalance',
     'DimReducer',
     'get_available_dataset_list',
     'print_available_datasets',
