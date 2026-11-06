@@ -64,6 +64,18 @@ SHORT_NAMES = {
     'Cervical Cancer': 'Cervical Cancer',
     'Costcla Credit Scoring Kaggle 2011': 'Credit Scoring',
     'Costcla Direct Marketing': 'Direct Marketing',
+    'Blood Transfusion': 'Blood Transfusion',
+    'Costcla Credit Scoring PAKDD 2009': 'PAKDD Credit',
+    'Default of Credit Card Clients': 'Credit Default',
+    'EEG Eye State': 'EEG Eye State',
+    'Hill-Valley': 'Hill-Valley',
+    'KC1 Software Defects': 'KC1 Defects',
+    'MAGIC Gamma Telescope': 'MAGIC Gamma',
+    'Ozone Level 8hr': 'Ozone',
+    'Phoneme': 'Phoneme',
+    'QSAR Biodegradation': 'QSAR Biodeg.',
+    'Spambase': 'Spambase',
+    'Steel Plates Fault': 'Steel Plates',
 }
 
 #: Where each dataset actually comes from, and what the positive (minority)
@@ -124,6 +136,54 @@ DATASET_SOURCES = {
         source='Bank direct-marketing campaign data, via costcla; 5% random sample',
         url='https://albahnsen.github.io/CostSensitiveClassification/',
         positive='responded to campaign'),
+    'Blood Transfusion': dict(
+        source='OpenML dataset 1464',
+        url='https://www.openml.org/d/1464',
+        positive='donated blood'),
+    'Costcla Credit Scoring PAKDD 2009': dict(
+        source='PAKDD 2009 data-mining competition credit data, via costcla',
+        url='https://albahnsen.github.io/CostSensitiveClassification/',
+        positive='bad credit'),
+    'Default of Credit Card Clients': dict(
+        source='OpenML dataset 42477',
+        url='https://www.openml.org/d/42477',
+        positive='default next month'),
+    'EEG Eye State': dict(
+        source='OpenML dataset 1471',
+        url='https://www.openml.org/d/1471',
+        positive='eyes closed'),
+    'Hill-Valley': dict(
+        source='OpenML dataset 1479',
+        url='https://www.openml.org/d/1479',
+        positive='hill'),
+    'KC1 Software Defects': dict(
+        source='OpenML dataset 1067',
+        url='https://www.openml.org/d/1067',
+        positive='defective module'),
+    'MAGIC Gamma Telescope': dict(
+        source='OpenML dataset 1120',
+        url='https://www.openml.org/d/1120',
+        positive='hadron background'),
+    'Ozone Level 8hr': dict(
+        source='OpenML dataset 1487',
+        url='https://www.openml.org/d/1487',
+        positive='ozone alert day'),
+    'Phoneme': dict(
+        source='OpenML dataset 1489',
+        url='https://www.openml.org/d/1489',
+        positive='oral vowel'),
+    'QSAR Biodegradation': dict(
+        source='OpenML dataset 1494',
+        url='https://www.openml.org/d/1494',
+        positive='ready biodegradable'),
+    'Spambase': dict(
+        source='OpenML dataset 44',
+        url='https://www.openml.org/d/44',
+        positive='spam'),
+    'Steel Plates Fault': dict(
+        source='OpenML dataset 1504',
+        url='https://www.openml.org/d/1504',
+        positive='other fault type'),
 }
 
 
@@ -137,6 +197,8 @@ class Problem:
     X_test: np.ndarray
     y_test: np.ndarray
     seed: int
+    X_val: np.ndarray | None = None
+    y_val: np.ndarray | None = None
 
     @property
     def n_minority(self) -> int:
@@ -156,7 +218,8 @@ class Problem:
 
 
 def load_problem(name: str, n_majority: int = 200, imbalance: int = 10,
-                 seed: int = 0, match_test_prior: bool = True) -> Problem:
+                 seed: int = 0, match_test_prior: bool = True,
+                 validation: float = 0.0) -> Problem:
     """Carve a small imbalanced development set and a large real test set.
 
     Parameters
@@ -174,6 +237,9 @@ def load_problem(name: str, n_majority: int = 200, imbalance: int = 10,
     match_test_prior : bool, default=True
         Thin the test set to the development set's class ratio, so both halves
         share a class prior and prevalence-sensitive metrics mean what they say.
+    validation : float, default=0.0
+        Fraction of the test set moved, stratified, into ``X_val``/``y_val``
+        (e.g. for picking a threshold).
     """
     loader = get_dataset(name, set_seed=seed, scale=True)
     train, test = loader.get_train_test_split(
@@ -184,7 +250,20 @@ def load_problem(name: str, n_majority: int = 200, imbalance: int = 10,
         X_test, y_test = _thin_to_ratio(
             X_test, y_test, ratio=(y == 0).sum() / max((y == 1).sum(), 1),
             seed=seed)
+    if validation:
+        val = _stratified_mask(y_test, validation, seed)
+        return Problem(name, X, y, X_test[~val], y_test[~val], seed, X_test[val], y_test[val])
     return Problem(name, X, y, X_test, y_test, seed)
+
+
+def _stratified_mask(y: np.ndarray, fraction: float, seed: int) -> np.ndarray:
+    """Boolean mask selecting ``fraction`` of each class at random."""
+    rng = np.random.default_rng(seed + 7919)
+    mask = np.zeros(len(y), dtype=bool)
+    for label in np.unique(y):
+        idx = np.where(y == label)[0]
+        mask[rng.choice(idx, size=int(round(fraction * len(idx))), replace=False)] = True
+    return mask
 
 
 def _thin_to_ratio(X: np.ndarray, y: np.ndarray, ratio: float,

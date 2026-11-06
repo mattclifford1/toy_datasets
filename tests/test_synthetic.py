@@ -47,3 +47,13 @@ def test_load_problem_ratios():
     assert (p.n_majority, p.n_minority) == (100, 10)
     test_ratio = (p.y_test == 0).sum() / (p.y_test == 1).sum()
     assert test_ratio == pytest.approx(10, rel=0.05)
+
+
+def test_load_problem_validation_split():
+    full = load_problem('Banknote Authentication', n_majority=100, imbalance=10, seed=0)
+    p = load_problem('Banknote Authentication', n_majority=100, imbalance=10, seed=0,
+                     validation=1 / 3)
+    assert len(p.y_val) + len(p.y_test) == len(full.y_test)
+    assert p.y_val.sum() == round(full.y_test.sum() / 3)
+    assert full.X_val is None
+    np.testing.assert_array_equal(p.X, full.X)
