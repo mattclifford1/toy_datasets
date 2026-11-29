@@ -113,6 +113,11 @@ AVAILABLE_DATASETS: dict[str, Callable[..., Any]] = {
     'PathMNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.med_mnist', 'PathMNISTLoader'),
     'OCTMNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.med_mnist', 'OCTMNISTLoader'),
 
+    # Chest X-ray datasets — images NOT shipped. Provide them via the `data_path`
+    # arg or the CHEST_XRAY_DATA_DIR env var; see the loaders.
+    'NIH ChestX-ray14': _create_lazy_loader('data_loaders.loaders.external_loaders.chest_xray', 'NIHChestXray14Loader'),
+    'CheXpert': _create_lazy_loader('data_loaders.loaders.external_loaders.chest_xray', 'CheXpertLoader'),
+
     # Medical ICU datasets — data NOT shipped (PhysioNet licensing). Provide it
     # via the `data_path` arg or the MIMIC_DATA_DIR env var; see the loaders.
     'MIMIC-III Mortality': _create_lazy_loader('data_loaders.loaders.external_loaders.MIMIC_III', 'MIMICIIIMortalityLoader'),

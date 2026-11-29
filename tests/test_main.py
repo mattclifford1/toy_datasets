@@ -12,6 +12,7 @@ IMAGE_DATASETS = (
     'CIFAR-10', 'CIFAR-100', 'CIFAR-10N',
     'PneumoniaMNIST', 'BreastMNIST', 'DermaMNIST',
     'BloodMNIST', 'PathMNIST', 'OCTMNIST',
+    'NIH ChestX-ray14', 'CheXpert',
 )
 
 

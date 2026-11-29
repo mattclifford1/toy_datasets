@@ -26,23 +26,30 @@ DOWNLOAD_INSTRUCTIONS = (
 )
 
 
-def resolve_mimic_dir(data_path: str | None = None) -> str:
-    """Resolve the base directory that holds the MIMIC-III / MIMIC-IV folders.
+def resolve_data_dir(data_path: str | None, env_var: str) -> str:
+    """Resolve the base directory holding an external dataset's folder.
 
     Parameters
     ----------
-    data_path : str or None, default=None
-        Explicit base directory. When None, falls back to the ``MIMIC_DATA_DIR``
+    data_path : str or None
+        Explicit base directory. When None, falls back to the ``env_var``
         environment variable and then to :data:`DEFAULT_MIMIC_DATA_DIR`.
+    env_var : str
+        Environment variable naming the base directory.
 
     Returns
     -------
     str
-        Absolute base directory (``~`` expanded).
+        Base directory (``~`` expanded).
     """
     if data_path is not None:
         return os.path.expanduser(data_path)
-    return os.path.expanduser(os.environ.get('MIMIC_DATA_DIR', DEFAULT_MIMIC_DATA_DIR))
+    return os.path.expanduser(os.environ.get(env_var, DEFAULT_MIMIC_DATA_DIR))
+
+
+def resolve_mimic_dir(data_path: str | None = None) -> str:
+    """Resolve the base directory that holds the MIMIC-III / MIMIC-IV folders."""
+    return resolve_data_dir(data_path, 'MIMIC_DATA_DIR')
 
 
 def mimic_file(version: str, filename: str, data_path: str | None = None) -> str:

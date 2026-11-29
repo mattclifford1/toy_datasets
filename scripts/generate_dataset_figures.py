@@ -33,6 +33,7 @@ SKIP_DATASETS: set[str] = {
     'Costcla Credit Scoring PAKDD 2009',
     'Costcla Direct Marketing',
     'CIFAR-10N',  # requires manual label file download
+    'CheXpert',  # requires registration with Stanford AIMI
 }
 
 # Dataset groupings for the gallery (order preserved)
@@ -62,6 +63,7 @@ DATASET_GROUPS: dict[str, list[str]] = {
         'PneumoniaMNIST', 'BreastMNIST', 'DermaMNIST',
         'BloodMNIST', 'PathMNIST', 'OCTMNIST',
     ],
+    'Chest X-ray': ['NIH ChestX-ray14', 'CheXpert'],
 }
 
 # Per-dataset load overrides. Image datasets are capped to a few thousand
@@ -81,6 +83,7 @@ DATASET_LOAD_KWARGS: dict[str, dict] = {
     'BloodMNIST': {'percent_of_data': 25},
     'PathMNIST': {'percent_of_data': 3},
     'OCTMNIST': {'percent_of_data': 3},
+    'NIH ChestX-ray14': {'size': 3000},
 }
 
 

@@ -51,7 +51,7 @@ Config in `pyproject.toml`.
 - `data_loaders/loaders/web_loaders/` - Iris, Wine, MNIST, Heart Disease, Breast Cancer (from sklearn/online); `openml.py` holds the OpenML benchmarks as one spec table
 - `data_loaders/loaders/array_loader.py` - `ArrayLoader` wraps in-memory `X`, `y`
 - `data_loaders/loaders/local_loaders/` - Breast cancer variants, diabetes, banknote, wheat seeds (from local CSV files in `data/`)
-- `data_loaders/loaders/external_loaders/` - MIMIC-III/IV medical datasets (require special access)
+- `data_loaders/loaders/external_loaders/` - MIMIC-III/IV medical datasets (require special access); `chest_xray.py` holds NIH ChestX-ray14 and CheXpert (images not shipped)
 - `data_loaders/utils/` - Normalization (`normalisation.py`), shuffling/seeding (`shuffling.py`), train/test splitting (`splitting.py`), label remapping (`labels.py`)
 - `data_loaders/imbalance.py` - Real imbalanced dataset suite (`SUITE`) and `load_problem` (small imbalanced dev set, prior-matched test set)
 - `data_loaders/resampling/synthetic.py` - SMOTE and random duplication that record each synthetic point's parents and take any synthetic count
@@ -109,7 +109,7 @@ Classic: iris, wine, breast_cancer
 Medical: diabetes, heart_disease, heart_failure, breast_cancer_* variants,
   thyroid_sick, stroke, framingham, thoracic_surgery, spectf, mammographic_mass,
   hcc_survival, zalizadeh_sani (many binary + imbalanced)
-Image: mnist, cifar-10, cifar-100, cifar-10n
+Image: mnist, cifar-10, cifar-100, cifar-10n, nih chestx-ray14, chexpert
 Other: banknote, wheat_seeds
 
 ## Testing

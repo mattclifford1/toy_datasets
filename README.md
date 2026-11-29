@@ -49,6 +49,9 @@ it.
 - `PneumoniaMNIST`, `BreastMNIST`, `DermaMNIST`
 - `BloodMNIST`, `PathMNIST`, `OCTMNIST`
 
+**Chest X-ray (images not shipped):**
+- `NIH ChestX-ray14`, `CheXpert` — multi-label, made binary with `positive=` / `negative=`; see [external_loaders](data_loaders/loaders/external_loaders/README.md)
+
 **Other:**
 - `Banknote Authentication`, `Wheat Seeds`, `Ionosphere`
 - `Sonar Rocks vs Mines`, `Abalone Gender`
@@ -1846,6 +1849,29 @@ OCTMNIST — Retinal optical coherence tomography images — 28×28 greyscale, 4
 </details>
 
 <details>
+<summary><strong>Chest X-ray</strong></summary>
+
+#### NIH ChestX-ray14
+
+```
+NIH ChestX-ray14 — Frontal chest X-rays with 14 report-mined findings — greyscale, multi-label made binary
+
+ Label Names:
+    - Label 0: Rest
+    - Label 1: Cardiomegaly
+
+ Dataset Info:
+    - Number of features: 4096
+    - Total instances: 3000
+      - Class 0: 2931 instances (Rest)
+      - Class 1: 69 instances (Cardiomegaly)
+```
+
+![NIH ChestX-ray14](assets/figures/nih_chestx-ray14.png)
+
+</details>
+
+<details>
 <summary><strong>Loader options — visual demos</strong></summary>
 
 ### `get_train_test_split(train_size=...)`
@@ -2151,7 +2177,7 @@ Each sub-package has its own README with full details.
 | [`data_loaders/loaders/synthetic_generators/`](data_loaders/loaders/synthetic_generators/README.md) | XOR, Moons, Blobs, Circles, Gaussian generators |
 | [`data_loaders/loaders/web_loaders/`](data_loaders/loaders/web_loaders/README.md) | Iris, Wine, Breast Cancer, Heart Disease, Parkinsons, Indian Liver, Arrhythmia, MNIST, Fashion-MNIST, SVHN, EuroSAT, CIFAR-10/100/10N, MedMNIST |
 | [`data_loaders/loaders/local_loaders/`](data_loaders/loaders/local_loaders/readme.md) | CSV-backed loaders (diabetes, banknote, cervical cancer, costcla, etc.) |
-| [`data_loaders/loaders/external_loaders/`](data_loaders/loaders/external_loaders/README.md) | MIMIC-III/IV medical datasets (require special access) |
+| [`data_loaders/loaders/external_loaders/`](data_loaders/loaders/external_loaders/README.md) | MIMIC-III/IV medical datasets and the NIH ChestX-ray14 / CheXpert chest X-rays (data not shipped) |
 
 ## Project Structure
 
@@ -2168,7 +2194,7 @@ toy_datasets/
 │       ├── synthetic_generators/ # XOR, Moons, Blobs, etc.
 │       ├── web_loaders/          # Iris, Wine, MNIST, CIFAR-10/100/10N, etc.
 │       ├── local_loaders/        # CSV-based datasets
-│       └── external_loaders/     # MIMIC (requires access)
+│       └── external_loaders/     # MIMIC, chest X-rays (data not shipped)
 ├── data_loaders/datasets/        # Bundled CSV files
 ├── tests/                        # pytest test suite
 └── pyproject.toml                # Project configuration

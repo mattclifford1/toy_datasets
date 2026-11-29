@@ -1,8 +1,46 @@
 # data_loaders.loaders.external_loaders
 
-Medical ICU datasets requiring special data access.
+Datasets whose data is not shipped: the MIMIC ICU tables and two chest X-ray image sets.
 
-## Overview
+## Chest X-rays
+
+| Registered name | Loader class | Images | Data folder |
+| --- | --- | --- | --- |
+| `NIH ChestX-ray14` | `NIHChestXray14Loader` | 112 120 frontal X-rays, 30 805 patients, 14 findings | `NIH-ChestXray14/` |
+| `CheXpert` | `CheXpertLoader` | 223 414 X-rays, 64 540 patients, 14 observations | `CheXpert-v1.0-small/` |
+
+The folder is looked for under the `data_path` argument, then the
+`CHEST_XRAY_DATA_DIR` environment variable, then `~/datasets`. NIH ChestX-ray14
+downloads freely from the [NIH Box folder](https://nihcc.app.box.com/v/ChestXray-NIHCC)
+or [Kaggle](https://www.kaggle.com/datasets/nih-chest-xrays/data); CheXpert needs a
+registration with [Stanford AIMI](https://stanfordmlgroup.github.io/competitions/chexpert/).
+
+Every image carries several findings, so the loader builds one binary problem:
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `positive` | `'Cardiomegaly'` | Finding, or list of findings merged, that makes class 1. |
+| `negative` | `'rest'` | Class 0: `'rest'` (every other image), `'No Finding'` (healthy only), or other finding(s). Images in neither class, or in both, are removed. |
+| `exclusive` | `False` | Remove images that also carry a finding outside their own class. |
+| `uncertain` | `'drop'` | CheXpert only: `'drop'`, `'positive'` or `'negative'` for an uncertain positive finding. |
+| `view` | `'PA'` / `'Frontal'` | Keep one view: `'PA'`, `'AP'`, and for CheXpert `'Frontal'`, `'Lateral'`; `None` keeps every view. |
+| `one_per_patient` | `True` | Keep each patient's first image, so a random split cannot leak patients. |
+| `size` | `None` | Cap on the number of images. |
+| `resolution` | `64` | Side of the resized greyscale image; resized pixels are cached in the data folder. |
+
+```python
+from data_loaders import get_dataset
+
+get_dataset('NIH ChestX-ray14')                                    # cardiomegaly vs rest on PA films, 39:1
+get_dataset('NIH ChestX-ray14', positive='Effusion', negative='No Finding')
+get_dataset('NIH ChestX-ray14', positive=['Mass', 'Nodule'], exclusive=True)
+get_dataset('CheXpert', positive='Pleural Effusion', uncertain='positive')
+get_dataset('CheXpert', positive='No Finding')                     # healthy as the minority
+```
+
+The scripts behind the datasets report (statistics, learnability of each binary problem) are in `scripts/chest_xray/`.
+
+## MIMIC
 
 These loaders target MIMIC-III and MIMIC-IV datasets from PhysioNet. The CSV
 files are **not** included in the repository due to MIMIC licensing
