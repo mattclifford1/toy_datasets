@@ -1,0 +1,23 @@
+images 112120, patients 30805, PA 67310, AP 44810
+labels per image: 0 60361, 1 30963, 2 14306, 3+ 6490
+images per patient: median 1, max 184, single-image patients 17503, patients with >10 images 2225 holding 50468 images
+official split: train 86524 images / 28008 patients, test 25596 / 2797
+No Finding: all 53.8%, PA 58.4%, AP 47.0%, train 58.4%, test 38.5%, first images 69.5%
+first PA images: 28868
+age median 49, male 56.5%
+Infiltration: PA 13.90% AP 23.52% train 15.93% test 23.88% first 11.20%
+Effusion: PA 9.79% AP 15.01% train 10.01% test 18.20% first 4.03%
+Atelectasis: PA 8.51% AP 13.01% train 9.57% test 12.81% first 5.40%
+Nodule: PA 6.21% AP 4.81% train 5.44% test 6.34% first 5.42%
+Mass: PA 5.30% AP 4.94% train 4.66% test 6.83% first 4.17%
+Pneumothorax: PA 5.06% AP 4.23% train 3.05% test 10.41% first 0.82%
+Consolidation: PA 2.26% AP 7.02% train 3.30% test 7.09% first 1.42%
+Pleural Thickening: PA 3.59% AP 2.16% train 2.59% test 4.47% first 2.45%
+Cardiomegaly: PA 2.32% AP 2.71% train 1.97% test 4.18% first 2.52%
+Emphysema: PA 2.23% AP 2.27% train 1.64% test 4.27% first 0.86%
+Edema: PA 0.41% AP 4.52% train 1.59% test 3.61% first 0.25%
+Fibrosis: PA 2.09% AP 0.62% train 1.45% test 1.70% first 1.84%
+Pneumonia: PA 0.94% AP 1.79% train 1.01% test 2.17% first 0.56%
+Hernia: PA 0.29% AP 0.08% train 0.16% test 0.34% first 0.26%
+P(pneumothorax | emphysema) 0.30, base 0.047; median follow-up emphysema 6, all 3
+pixel space, first images: 2 components hold 43% of the variance, 64 hold 93%; logistic regression on 64 components, 70/30 split: view AUC 0.955, Cardiomegaly AUC 0.787, Effusion AUC 0.760
