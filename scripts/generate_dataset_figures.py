@@ -61,9 +61,10 @@ DATASET_GROUPS: dict[str, list[str]] = {
     'Image': ['MNIST', 'Fashion-MNIST', 'SVHN', 'EuroSAT', 'CIFAR-10', 'CIFAR-100', 'CIFAR-10N'],
     'Medical Image (MedMNIST)': [
         'PneumoniaMNIST', 'BreastMNIST', 'DermaMNIST',
-        'BloodMNIST', 'PathMNIST', 'OCTMNIST',
+        'BloodMNIST', 'PathMNIST', 'OCTMNIST', 'OrganAMNIST', 'TissueMNIST',
     ],
     'Chest X-ray': ['NIH ChestX-ray14', 'CheXpert'],
+    'Skin lesions and endoscopy': ['ISIC 2020', 'HyperKvasir'],
 }
 
 # Per-dataset load overrides. Image datasets are capped to a few thousand
@@ -83,7 +84,11 @@ DATASET_LOAD_KWARGS: dict[str, dict] = {
     'BloodMNIST': {'percent_of_data': 25},
     'PathMNIST': {'percent_of_data': 3},
     'OCTMNIST': {'percent_of_data': 3},
+    'OrganAMNIST': {'percent_of_data': 8},
+    'TissueMNIST': {'percent_of_data': 2},
     'NIH ChestX-ray14': {'size': 3000},
+    'ISIC 2020': {'size': 3000},
+    'HyperKvasir': {'size': 3000},
 }
 
 

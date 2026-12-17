@@ -47,9 +47,11 @@ it.
 
 **Medical image (MedMNIST):**
 - `PneumoniaMNIST`, `BreastMNIST`, `DermaMNIST`
-- `BloodMNIST`, `PathMNIST`, `OCTMNIST`
+- `BloodMNIST`, `PathMNIST`, `OCTMNIST`, `OrganAMNIST`, `TissueMNIST`
 
-**Chest X-ray (images not shipped):**
+**Medical image (images not shipped):**
+- `ISIC 2020` — melanoma against benign at its natural 56:1
+- `HyperKvasir` — endoscopy findings, one-vs-rest with `positive=`
 - `NIH ChestX-ray14`, `CheXpert` — multi-label, made binary with `positive=` / `negative=`; see [external_loaders](data_loaders/loaders/external_loaders/README.md)
 
 **Other:**
@@ -58,6 +60,8 @@ it.
 - `German Credit`
 - `Costcla Credit Scoring Kaggle 2011`, `Costcla Credit Scoring PAKDD 2009`
 - `Costcla Direct Marketing`
+
+`Fashion-MNIST`, `SVHN`, `CIFAR-100` and the MedMNIST sets take `split='test'` for their official test images.
 
 List all available datasets:
 ```python

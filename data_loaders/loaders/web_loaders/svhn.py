@@ -40,6 +40,8 @@ class SVHNLoader(AbstractLoader):
         Digit classes to remove entirely before creating the split.
     equal_test : bool, default=False
         If True, balance the test set classes.
+    split : str, default='train'
+        Official split to load, ``'train'`` or ``'test'``.
     **kwargs
         Additional keyword arguments forwarded to :class:`AbstractLoader`.
     """
@@ -58,6 +60,7 @@ class SVHNLoader(AbstractLoader):
                  binary: bool = True,
                  classes_remove: list[int] | None = None,
                  equal_test: bool = False,
+                 split: str = 'train',
                  **kwargs: Any) -> None:
         super().__init__(shuffle=shuffle,
                          train_size=train_size,
@@ -70,9 +73,10 @@ class SVHNLoader(AbstractLoader):
         self.binary = binary
         self.classes_remove = classes_remove if classes_remove is not None else []
         self.equal_test = equal_test
+        self.split = self.official_split(split, ('train', 'test'))
 
     def load_data(self) -> DataDict:
-        """Download (if needed) and load SVHN training images.
+        """Download (if needed) and load SVHN images.
 
         Returns
         -------
@@ -88,16 +92,16 @@ class SVHNLoader(AbstractLoader):
 
         this_dir = os.path.dirname(os.path.abspath(__file__))
         download_dir = os.path.join(this_dir, '..', 'datasets', 'SVHN')
-        svhn_dataset = datasets.SVHN(download_dir, split='train', download=True,
+        svhn_dataset = datasets.SVHN(download_dir, split=self.split, download=True,
                                      transform=transforms.ToTensor())
         size = min(self.size, len(svhn_dataset))
-        train_loader = torch_data.DataLoader(
+        loader = torch_data.DataLoader(
             svhn_dataset, batch_size=256, shuffle=False, drop_last=False)
 
         X = np.empty([size, 32 * 32 * 3], dtype=np.float32)
         y = np.zeros(size, dtype=np.int64)
         counter = 0
-        for _, (d, t) in enumerate(train_loader):
+        for _, (d, t) in enumerate(loader):
             n = min(d.shape[0], size - counter)
             X[counter:counter + n] = d.numpy()[:n].reshape(n, -1)
             y[counter:counter + n] = t.numpy()[:n]

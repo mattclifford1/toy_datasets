@@ -41,6 +41,8 @@ class MedMNISTLoader(AbstractLoader):
         If True, balance the test set classes.
     size : int, default=28
         MedMNIST image resolution (one of 28, 64, 128, 224).
+    split : str, default='train'
+        Official split to load, ``'train'``, ``'val'`` or ``'test'``.
     **kwargs
         Additional keyword arguments forwarded to :class:`AbstractLoader`.
     """
@@ -68,6 +70,7 @@ class MedMNISTLoader(AbstractLoader):
                  classes_remove: list[int] | None = None,
                  equal_test: bool = False,
                  size: int = 28,
+                 split: str = 'train',
                  **kwargs: Any) -> None:
         kwargs.setdefault('short_description', type(self).short_description)
         super().__init__(shuffle=shuffle,
@@ -80,6 +83,7 @@ class MedMNISTLoader(AbstractLoader):
         self.classes_remove = classes_remove if classes_remove is not None else []
         self.equal_test = equal_test
         self.size = size
+        self.split = self.official_split(split, ('train', 'val', 'test'))
         if self.n_channels == 1:
             # Greyscale: stored H×W, no channel reordering needed.
             self.image_shape = (self.size, self.size)
@@ -91,7 +95,7 @@ class MedMNISTLoader(AbstractLoader):
             self.channels_first = True
 
     def load_data(self) -> DataDict:
-        """Download (if needed) and load the MedMNIST training split.
+        """Download (if needed) and load a MedMNIST split.
 
         Returns
         -------
@@ -108,7 +112,7 @@ class MedMNISTLoader(AbstractLoader):
         os.makedirs(download_dir, exist_ok=True)
 
         data_class = getattr(medmnist, info['python_class'])
-        dataset = data_class(split='train', download=True, root=download_dir,
+        dataset = data_class(split=self.split, download=True, root=download_dir,
                              size=self.size)
 
         imgs = dataset.imgs  # (N, H, W) greyscale or (N, H, W, C) RGB
@@ -191,6 +195,22 @@ class OCTMNISTLoader(MedMNISTLoader):
     display_name = 'OCTMNIST'
     short_description = 'Retinal optical coherence tomography images — 28×28 greyscale, 4 classes'
     default_minority = [0]
+
+
+class OrganAMNISTLoader(MedMNISTLoader):
+    """Axial abdominal CT organ crops (11 classes). Minority = right femur."""
+    flag = 'organamnist'
+    display_name = 'OrganAMNIST'
+    short_description = 'Axial abdominal CT crops of eleven organs — 28×28 greyscale, 11 classes'
+    default_minority = [2]
+
+
+class TissueMNISTLoader(MedMNISTLoader):
+    """Kidney cortex cell microscopy (8 classes). Minority = glomerular endothelial cells."""
+    flag = 'tissuemnist'
+    display_name = 'TissueMNIST'
+    short_description = 'Human kidney cortex cells under a microscope — 28×28 greyscale, 8 classes'
+    default_minority = [2]
 
 
 if __name__ == '__main__':

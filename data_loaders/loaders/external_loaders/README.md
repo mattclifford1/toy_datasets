@@ -1,6 +1,6 @@
 # data_loaders.loaders.external_loaders
 
-Datasets whose data is not shipped: the MIMIC ICU tables and two chest X-ray image sets.
+Datasets whose data is not shipped: the MIMIC ICU tables, two chest X-ray image sets, skin lesions and endoscopy.
 
 ## Chest X-rays
 
@@ -39,6 +39,16 @@ get_dataset('CheXpert', positive='No Finding')                     # healthy as 
 ```
 
 The scripts behind the datasets report (statistics, learnability of each binary problem) are in `scripts/chest_xray/`.
+
+## Skin lesions and endoscopy
+
+| Registered name | Loader class | Images | Data folder |
+| --- | --- | --- | --- |
+| `ISIC 2020` | `ISIC2020Loader` | 32 701 dermoscopic images after duplicates, melanoma against benign | `ISIC-2020/` |
+| `HyperKvasir` | `HyperKvasirLoader` | 10 662 endoscopy images, 23 findings, one-vs-rest | `HyperKvasir/` |
+
+A missing folder raises an error that says where to download the data.
+`loader.images()` on any image-folder dataset returns uint8 images, classes and the table of patients or findings.
 
 ## MIMIC
 

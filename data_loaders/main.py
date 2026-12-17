@@ -112,11 +112,17 @@ AVAILABLE_DATASETS: dict[str, Callable[..., Any]] = {
     'BloodMNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.med_mnist', 'BloodMNISTLoader'),
     'PathMNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.med_mnist', 'PathMNISTLoader'),
     'OCTMNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.med_mnist', 'OCTMNISTLoader'),
+    'OrganAMNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.med_mnist', 'OrganAMNISTLoader'),
+    'TissueMNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.med_mnist', 'TissueMNISTLoader'),
 
     # Chest X-ray datasets — images NOT shipped. Provide them via the `data_path`
     # arg or the CHEST_XRAY_DATA_DIR env var; see the loaders.
     'NIH ChestX-ray14': _create_lazy_loader('data_loaders.loaders.external_loaders.chest_xray', 'NIHChestXray14Loader'),
     'CheXpert': _create_lazy_loader('data_loaders.loaders.external_loaders.chest_xray', 'CheXpertLoader'),
+
+    # Other medical images, also NOT shipped; see the loaders.
+    'ISIC 2020': _create_lazy_loader('data_loaders.loaders.external_loaders.skin_lesions', 'ISIC2020Loader'),
+    'HyperKvasir': _create_lazy_loader('data_loaders.loaders.external_loaders.endoscopy', 'HyperKvasirLoader'),
 
     # Medical ICU datasets — data NOT shipped (PhysioNet licensing). Provide it
     # via the `data_path` arg or the MIMIC_DATA_DIR env var; see the loaders.

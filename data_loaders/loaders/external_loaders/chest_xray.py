@@ -11,24 +11,16 @@ them: ``positive`` names the finding(s) of class 1 and ``negative`` names class 
 from __future__ import annotations
 
 import os
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
-from tqdm import tqdm
 
-from data_loaders.loaders.abstract_loader import AbstractLoader, DataDict
-from data_loaders.loaders.external_loaders import resolve_data_dir
-
-#: Threads used to decode and resize images that are not yet cached.
-RESIZE_WORKERS = 4
-#: Seed of the ``size`` subsample, fixed so the same images are cached every run.
-SUBSAMPLE_SEED = 42
+from data_loaders.loaders.external_loaders.image_folder import ImageFolderLoader
 
 
-class ChestXrayLoader(AbstractLoader):
+class ChestXrayLoader(ImageFolderLoader):
     """Base loader turning a multi-label chest X-ray dataset into a binary problem.
 
     Subclasses implement :meth:`read_table` and :meth:`locate`. Images are read
@@ -65,15 +57,8 @@ class ChestXrayLoader(AbstractLoader):
         Additional keyword arguments forwarded to :class:`AbstractLoader`.
     """
 
-    default_dim_reducer: str = 'TSNE'
-    is_image: bool = True
-
-    #: Registry-style display name (set by subclasses).
-    display_name: str = 'Chest X-ray'
-    #: One-line description shown in get_info output (set by subclasses).
-    short_description: str | None = None
-    #: Candidate dataset folder names under the base directory, first match wins.
-    folders: tuple[str, ...] = ()
+    display_name = 'Chest X-ray'
+    env_var = 'CHEST_XRAY_DATA_DIR'
     #: Pathology labels.
     findings: tuple[str, ...] = ()
     #: Non-pathology labels that can still be named in ``positive``/``negative``.
@@ -81,8 +66,6 @@ class ChestXrayLoader(AbstractLoader):
     default_positive: str = 'Cardiomegaly'
     #: What to do with an uncertain (-1) positive finding: 'drop', 'positive' or 'negative'.
     uncertain: str = 'drop'
-    #: Shown when the dataset folder or an image is missing (set by subclasses).
-    download_help: str = ''
 
     def __init__(self,
                  data_path: str | None = None,
@@ -94,17 +77,12 @@ class ChestXrayLoader(AbstractLoader):
                  size: int | None = None,
                  resolution: int = 64,
                  **kwargs: Any) -> None:
-        kwargs.setdefault('short_description', type(self).short_description)
-        super().__init__(dataset_name=self.display_name, **kwargs)
-        self.data_path = data_path
+        super().__init__(data_path=data_path, size=size, resolution=resolution, **kwargs)
         self.positive = _as_list(positive if positive is not None else self.default_positive)
         self.negative = negative if negative == 'rest' else _as_list(negative)
         self.exclusive = exclusive
         self.view = view
         self.one_per_patient = one_per_patient
-        self.size = size
-        self.resolution = resolution
-        self.image_shape = (resolution, resolution)
 
     # ------------------------------------------------------------------
     # dataset-specific parts
@@ -117,10 +95,6 @@ class ChestXrayLoader(AbstractLoader):
         """
         raise NotImplementedError
 
-    def locate(self, root: Path, files: pd.Series) -> list[Path | None]:
-        """Map the ``file`` column to image paths, None where the image is absent."""
-        raise NotImplementedError
-
     # ------------------------------------------------------------------
     # shared parts
     # ------------------------------------------------------------------
@@ -128,16 +102,6 @@ class ChestXrayLoader(AbstractLoader):
     def labels(self) -> tuple[str, ...]:
         """Every label that ``positive`` and ``negative`` may name."""
         return self.findings + self.other_labels
-
-    def root(self) -> Path:
-        """The dataset folder, or raise with download instructions."""
-        base = Path(resolve_data_dir(self.data_path, 'CHEST_XRAY_DATA_DIR'))
-        for folder in self.folders:
-            if (base / folder).is_dir():
-                return base / folder
-        raise FileNotFoundError(
-            f"Could not find {self.name} under {base} "
-            f"(looked for {', '.join(self.folders)}).\n\n{self.download_help}")
 
     def binary_labels(self, table: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
         """Return ``(y, keep)``: the class of every row and which rows are in a class."""
@@ -166,20 +130,7 @@ class ChestXrayLoader(AbstractLoader):
         others = [f for f in self.findings if f not in own]
         return (table[others] == 1).any(axis=1)
 
-    def load_data(self) -> DataDict:
-        """Select the images of the binary problem and load them, resizing any not yet cached.
-
-        Returns
-        -------
-        DataDict
-            Dict with keys ``'X'`` (shape ``(n_samples, resolution**2)``),
-            ``'y'``, ``'description'``, and ``'label_names'``.
-        """
-        root = self.root()
-        table = self.read_table(root)
-        table['row'] = np.arange(len(table))
-        n_rows = len(table)
-
+    def select(self, table: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray]:
         if self.view is not None:
             match = table['view'].str.contains(self.view, regex=False)
             if not match.any():
@@ -189,61 +140,19 @@ class ChestXrayLoader(AbstractLoader):
         if self.one_per_patient:
             table = table.drop_duplicates('patient')
         y, keep = self.binary_labels(table)
-        table, y = table[keep], y[keep]
-        if self.size is not None and self.size < len(table):
-            pick = np.sort(np.random.default_rng(SUBSAMPLE_SEED).choice(
-                len(table), size=self.size, replace=False))
-            table, y = table.iloc[pick], y[pick]
+        return table[keep], y[keep]
 
-        negative = 'Rest' if self.negative == 'rest' else ' or '.join(self.negative)
-        return {
-            'X': self._pixels(root, table, n_rows),
-            'y': y,
-            'description': f"{self.name}: {type(self).short_description}",
-            'label_names': [negative, ' or '.join(self.positive)],
-        }
+    def class_names(self) -> list[str]:
+        return ['Rest' if self.negative == 'rest' else ' or '.join(self.negative), ' or '.join(self.positive)]
 
-    def _pixels(self, root: Path, table: pd.DataFrame, n_rows: int) -> np.ndarray:
-        """Read the table's images from the cache, filling in the rows it lacks."""
-        cache = root / 'cache'
-        cache.mkdir(exist_ok=True)
-        pixels_file = cache / f'{self.resolution}px.npy'
-        done_file = cache / f'{self.resolution}px_done.npy'
-        shape = (n_rows, self.resolution ** 2)
-
-        pixels = np.load(pixels_file, mmap_mode='r+') if pixels_file.exists() else None
-        if pixels is None or pixels.shape != shape:
-            pixels = np.lib.format.open_memmap(pixels_file, mode='w+', dtype=np.uint8, shape=shape)
-            done_file.unlink(missing_ok=True)
-        done = np.load(done_file) if done_file.exists() else np.zeros(n_rows, dtype=bool)
-
-        rows = table['row'].to_numpy()
-        todo = ~done[rows]
-        if todo.any():
-            paths = self.locate(root, table['file'][todo])
-            missing = sum(p is None or not p.is_file() for p in paths)
-            if missing:
-                raise FileNotFoundError(
-                    f"{missing} of the {len(paths)} {self.name} images needed are not "
-                    f"under {root}.\n\n{self.download_help}")
-            with ThreadPoolExecutor(RESIZE_WORKERS) as pool:
-                resized = tqdm(pool.map(self._read_image, paths), total=len(paths),
-                               desc=f'{self.name}: resizing to {self.resolution}px')
-                for row, image in zip(rows[todo], resized):
-                    pixels[row] = image
-            pixels.flush()
-            done[rows] = True
-            np.save(done_file, done)
-        return pixels[rows].astype(np.float32) / 255.0
-
-    def _read_image(self, path: Path) -> np.ndarray:
+    def read_image(self, path: Path) -> np.ndarray:
         from PIL import Image
 
         side = self.resolution
         with Image.open(path) as image:
             image.draft('L', (side, side))  # lets JPEGs decode at reduced size
             image = image.convert('L').resize((side, side), Image.BILINEAR)
-            return np.asarray(image, dtype=np.uint8).ravel()
+            return np.asarray(image, dtype=np.uint8)
 
 
 class NIHChestXray14Loader(ChestXrayLoader):

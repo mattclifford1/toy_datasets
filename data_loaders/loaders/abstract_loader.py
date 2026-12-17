@@ -152,6 +152,14 @@ class AbstractLoader(ABC):
         raise NotImplementedError("This is an abstract class")
 
 
+    @staticmethod
+    def official_split(split: str, allowed: tuple[str, ...]) -> str:
+        """``split``, or an error when the dataset publishes no such split."""
+        if split not in allowed:
+            raise ValueError(f'unknown split {split!r}; use one of {allowed}')
+        return split
+
+
     # ------------------------------------------------------------------
     # helpers for loaders that read files bundled in data_loaders/datasets/
     # ------------------------------------------------------------------

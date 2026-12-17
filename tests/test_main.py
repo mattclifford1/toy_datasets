@@ -11,8 +11,8 @@ IMAGE_DATASETS = (
     'MNIST', 'Fashion-MNIST', 'SVHN', 'EuroSAT',
     'CIFAR-10', 'CIFAR-100', 'CIFAR-10N',
     'PneumoniaMNIST', 'BreastMNIST', 'DermaMNIST',
-    'BloodMNIST', 'PathMNIST', 'OCTMNIST',
-    'NIH ChestX-ray14', 'CheXpert',
+    'BloodMNIST', 'PathMNIST', 'OCTMNIST', 'OrganAMNIST', 'TissueMNIST',
+    'NIH ChestX-ray14', 'CheXpert', 'ISIC 2020', 'HyperKvasir',
 )
 
 
@@ -313,6 +313,8 @@ class TestMedMNIST:
         ('BloodMNIST', 8),
         ('PathMNIST', 9),
         ('OCTMNIST', 4),
+        ('OrganAMNIST', 11),
+        ('TissueMNIST', 8),
     ])
     def test_medmnist_loader(self, dataset_name, n_classes):
         """MedMNIST loaders are binary by default and expose native classes."""

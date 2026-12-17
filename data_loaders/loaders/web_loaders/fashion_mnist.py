@@ -43,6 +43,8 @@ class FashionMnistLoader(AbstractLoader):
         Classes to remove entirely before creating the split.
     equal_test : bool, default=False
         If True, balance the test set classes.
+    split : str, default='train'
+        Official split to load, ``'train'`` or ``'test'``.
     **kwargs
         Additional keyword arguments forwarded to :class:`AbstractLoader`.
     """
@@ -60,6 +62,7 @@ class FashionMnistLoader(AbstractLoader):
                  binary: bool = True,
                  classes_remove: list[int] | None = None,
                  equal_test: bool = False,
+                 split: str = 'train',
                  **kwargs: Any) -> None:
         super().__init__(shuffle=shuffle,
                          train_size=train_size,
@@ -72,9 +75,10 @@ class FashionMnistLoader(AbstractLoader):
         self.binary = binary
         self.classes_remove = classes_remove if classes_remove is not None else []
         self.equal_test = equal_test
+        self.split = self.official_split(split, ('train', 'test'))
 
     def load_data(self) -> DataDict:
-        """Download (if needed) and load Fashion-MNIST training images.
+        """Download (if needed) and load Fashion-MNIST images.
 
         Returns
         -------
@@ -90,20 +94,20 @@ class FashionMnistLoader(AbstractLoader):
 
         this_dir = os.path.dirname(os.path.abspath(__file__))
         download_dir = os.path.join(this_dir, '..', 'datasets', 'FashionMNIST')
-        train_loader = torch_data.DataLoader(
-            datasets.FashionMNIST(download_dir, train=True, download=True,
-                                  transform=transforms.ToTensor()),
-            batch_size=256, shuffle=False, drop_last=False)
+        dataset = datasets.FashionMNIST(download_dir, train=self.split == 'train',
+                                        download=True, transform=transforms.ToTensor())
+        size = min(self.size, len(dataset))
+        loader = torch_data.DataLoader(dataset, batch_size=256, shuffle=False, drop_last=False)
 
-        X = np.empty([self.size, 28 * 28], dtype=np.float32)
-        y = np.zeros(self.size, dtype=np.int64)
+        X = np.empty([size, 28 * 28], dtype=np.float32)
+        y = np.zeros(size, dtype=np.int64)
         counter = 0
-        for _, (d, t) in enumerate(train_loader):
-            n = min(d.shape[0], self.size - counter)
+        for _, (d, t) in enumerate(loader):
+            n = min(d.shape[0], size - counter)
             X[counter:counter + n] = d.numpy()[:n].reshape(n, -1)
             y[counter:counter + n] = t.numpy()[:n]
             counter += n
-            if counter >= self.size:
+            if counter >= size:
                 break
 
         for cls in self.classes_remove:
