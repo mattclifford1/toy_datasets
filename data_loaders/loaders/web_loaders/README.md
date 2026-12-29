@@ -28,7 +28,8 @@ They all inherit from `AbstractLoader` and expose the standard API
 | `Cifar100Loader` | 50 000 | 3072 | 100 | Fine-grained object images (slow) |
 | `Cifar10NLoader` | 50 000 | 3072 | 10 | CIFAR-10 with human label noise (slow) |
 | `MedMNISTLoader` subclasses | varies | 784 / 2352 | 2-11 | Biomedical images: Pneumonia/Breast/Derma/Blood/Path/OCT/OrganA/Tissue (slow) |
-| `OpenMLLoader` | 748 – 30 000 | 4 – 1776 | 2 | Twelve binary OpenML benchmarks, listed in `OPENML_DATASETS` |
+| `OpenMLLoader` | 748 – 284 807 | 4 – 1776 | 2 | Fourteen binary OpenML benchmarks, listed in `OPENML_DATASETS` |
+| `OpenMLMulticlassLoader` | 20 000 – 581 012 | 16 – 54 | 7 – 26 | Covertype and Letter Recognition, listed in `OPENML_MULTICLASS` |
 
 ## Usage
 

@@ -41,6 +41,7 @@ _OPENML_NAMES = (
     'Spambase', 'Phoneme', 'MAGIC Gamma Telescope', 'EEG Eye State',
     'Default of Credit Card Clients', 'QSAR Biodegradation', 'Bioresponse', 'Hill-Valley',
     'Steel Plates Fault', 'KC1 Software Defects', 'Blood Transfusion', 'Ozone Level 8hr',
+    'Credit Card Fraud', 'Mammography',
 )
 
 
@@ -96,6 +97,10 @@ AVAILABLE_DATASETS: dict[str, Callable[..., Any]] = {
     **{name: _create_lazy_loader('data_loaders.loaders.web_loaders.openml', 'OpenMLLoader', name=name)
        for name in _OPENML_NAMES},
 
+    # OpenML multi-class benchmarks
+    **{name: _create_lazy_loader('data_loaders.loaders.web_loaders.openml_multiclass', 'OpenMLMulticlassLoader', name=name)
+       for name in ('Covertype', 'Letter Recognition')},
+
     # Image datasets
     'MNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.mnist', 'MnistLoader'),
     'Fashion-MNIST': _create_lazy_loader('data_loaders.loaders.web_loaders.fashion_mnist', 'FashionMnistLoader'),
@@ -123,6 +128,9 @@ AVAILABLE_DATASETS: dict[str, Callable[..., Any]] = {
     # Other medical images, also NOT shipped; see the loaders.
     'ISIC 2020': _create_lazy_loader('data_loaders.loaders.external_loaders.skin_lesions', 'ISIC2020Loader'),
     'HyperKvasir': _create_lazy_loader('data_loaders.loaders.external_loaders.endoscopy', 'HyperKvasirLoader'),
+
+    # Sound
+    'Speech Commands': _create_lazy_loader('data_loaders.loaders.external_loaders.speech', 'SpeechCommandsLoader'),
 
     # Medical ICU datasets — data NOT shipped (PhysioNet licensing). Provide it
     # via the `data_path` arg or the MIMIC_DATA_DIR env var; see the loaders.

@@ -41,6 +41,10 @@ it.
 - `Spambase`, `Phoneme`, `MAGIC Gamma Telescope`, `EEG Eye State`
 - `Default of Credit Card Clients`, `QSAR Biodegradation`, `Bioresponse`, `Hill-Valley`
 - `Steel Plates Fault`, `KC1 Software Defects`, `Blood Transfusion`, `Ozone Level 8hr`
+- `Credit Card Fraud` (578:1), `Mammography` (42:1)
+
+**OpenML (multi-class, one-vs-rest with `minority_id=`):**
+- `Covertype`, `Letter Recognition`
 
 **Image:**
 - `MNIST`, `Fashion-MNIST`, `SVHN`, `EuroSAT`, `CIFAR-10`, `CIFAR-100`, `CIFAR-10N`
@@ -53,6 +57,9 @@ it.
 - `ISIC 2020` — melanoma against benign at its natural 56:1
 - `HyperKvasir` — endoscopy findings, one-vs-rest with `positive=`
 - `NIH ChestX-ray14`, `CheXpert` — multi-label, made binary with `positive=` / `negative=`; see [external_loaders](data_loaders/loaders/external_loaders/README.md)
+
+**Sound (clips not shipped):**
+- `Speech Commands` — 35 spoken words as log-mel spectrograms, with `split=` for the official validation and test lists
 
 **Other:**
 - `Banknote Authentication`, `Wheat Seeds`, `Ionosphere`

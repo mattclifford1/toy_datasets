@@ -41,6 +41,10 @@ OPENML_DATASETS: dict[str, dict[str, Any]] = {
                               short='Donor recency, frequency and volume — donated in March 2007'),
     'Ozone Level 8hr': dict(data_id=1487, positive='2', labels=('Normal day', 'Ozone day'),
                             short='Weather measurements — 8-hour ozone alert days, highly imbalanced'),
+    'Credit Card Fraud': dict(data_id=1597, positive='1', labels=('Genuine', 'Fraud'),
+                              short='Principal components of card transactions — fraud at 578:1'),
+    'Mammography': dict(data_id=310, positive='1', labels=('Normal', 'Microcalcification'),
+                        short='Six features of mammogram regions — microcalcifications at 42:1'),
 }
 
 

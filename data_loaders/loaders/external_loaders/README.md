@@ -50,6 +50,12 @@ The scripts behind the datasets report (statistics, learnability of each binary 
 A missing folder raises an error that says where to download the data.
 `loader.images()` on any image-folder dataset returns uint8 images, classes and the table of patients or findings.
 
+## Sound
+
+| Registered name | Loader class | Clips | Data folder |
+| --- | --- | --- | --- |
+| `Speech Commands` | `SpeechCommandsLoader` | 105 829 one-second clips of 35 words, as log-mel spectrograms | `SpeechCommands/speech_commands_v0.02/` |
+
 ## MIMIC
 
 These loaders target MIMIC-III and MIMIC-IV datasets from PhysioNet. The CSV

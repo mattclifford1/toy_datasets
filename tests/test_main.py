@@ -6,13 +6,14 @@ import numpy as np
 from data_loaders.main import AVAILABLE_DATASETS, get_dataset
 from data_loaders.loaders.abstract_loader import AbstractLoader
 
-# Image datasets are slow to download/load and are tested separately.
+# Image and other large datasets are slow to download/load and are tested separately.
 IMAGE_DATASETS = (
     'MNIST', 'Fashion-MNIST', 'SVHN', 'EuroSAT',
     'CIFAR-10', 'CIFAR-100', 'CIFAR-10N',
     'PneumoniaMNIST', 'BreastMNIST', 'DermaMNIST',
     'BloodMNIST', 'PathMNIST', 'OCTMNIST', 'OrganAMNIST', 'TissueMNIST',
     'NIH ChestX-ray14', 'CheXpert', 'ISIC 2020', 'HyperKvasir',
+    'Speech Commands', 'Covertype', 'Credit Card Fraud',
 )
 
 
