@@ -102,7 +102,7 @@ Each `__init__.py` defines `__all__` to explicitly export the public API.
 - `data_loaders.loaders.web_loaders` - All web-based loader classes
 - `data_loaders.loaders.local_loaders` - All CSV-based loader classes
 
-## Available Datasets (~35)
+## Available Datasets (64 in `AVAILABLE_DATASETS`)
 
 Synthetic: xor, moons, blobs, circles, gaussian, madelon
 Classic: iris, wine, breast_cancer
@@ -111,6 +111,8 @@ Medical: diabetes, heart_disease, heart_failure, breast_cancer_* variants,
   hcc_survival, zalizadeh_sani (many binary + imbalanced)
 Image: mnist, cifar-10, cifar-100, cifar-10n, nih chestx-ray14, chexpert
 Other: banknote, wheat_seeds
+Also: OpenML binary and multi-class benchmarks, MedMNIST subsets, a sound dataset and
+  MIMIC ICU data (not shipped). `print_available_datasets()` lists them all.
 
 ## Testing
 
